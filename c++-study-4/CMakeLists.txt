@@ -256,6 +256,9 @@ add_executable(day10-demo01 day10/demo01/main.cpp)
 add_executable(day10-demo02 day10/demo02/main.cpp)
 add_executable(day10-demo03 day10/demo03/main.cpp)
 add_executable(day10-demo04 day10/demo04/main.cpp)
+add_executable(day10-demo05 day10/demo05/main.cpp)
+add_executable(day10-demo06 day10/demo06/main.cpp)
+add_executable(day10-demo07 day10/demo07/main.cpp)
 
 # Windows 环境引入 Boost 库
 if (WIN32)
