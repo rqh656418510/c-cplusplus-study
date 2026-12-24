@@ -24,90 +24,60 @@ public:
 class Son : public Base {
 public:
     // 重写基类的 fun3() 虚函数
-    // Son 对应的虚函数表中，fun3() 的表项指向 Son::fun3()
+    // 因此，Son 对象对应的虚函数表中，fun3() 对应的表项将指向 Son::fun3()
     void fun3() override {
         std::cout << "Son:fun3()" << std::endl;
     }
 };
 
 int main() {
-    // 定义普通函数指针类型，用于接收虚函数表中的函数地址
-    typedef void (*Fun)(void);
-
-    // ==================== Base 对象 ====================
-
-    // Base 没有定义普通成员变量
-    // 在当前 64 位编译环境下，对象仅包含一个 vptr，因此大小为 8 字节
+    // Base 和 Son 都没有定义普通成员变量
+    // 在当前 64 位编译环境下，对象中只包含一个虚函数表指针（vptr），因此大小均为 8 字节
     std::cout << "sizeof(Base): " << sizeof(Base) << std::endl;
-
-    // 创建 Base 对象，b 指向该对象
-    Base* b = new Base();
-
-    // 将 Base 对象的起始地址转换为 uintptr_t* 类型
-    // 在当前编译器的对象内存布局中，对象起始位置存放着 vptr
-    uintptr_t* pvptrBase = (uintptr_t*)b;
-
-    // 读取 Base 对象中的 vptr
-    // 将 vptr 转换为 uintptr_t* 类型，使其指向虚函数表表项
-    uintptr_t* vptrBase = (uintptr_t*)(*pvptrBase);
-
-    // 遍历 Base 虚函数表，打印前三个表项中的函数入口地址
-    std::cout << "\n===== Base Virtual Function Table =====" << std::endl;
-
-    for (int i = 0; i < 3; ++i) {
-        printf("vptrBase[%d] = %p\n", i, (void*)vptrBase[i]);
-    }
-
-    // 手动调用 Base 虚函数表中的函数
-    std::cout << "\n===== Base Virtual Function Calls =====" << std::endl;
-
-    Fun baseFun1 = (Fun)vptrBase[0];
-    baseFun1();
-
-    Fun baseFun2 = (Fun)vptrBase[1];
-    baseFun2();
-
-    Fun baseFun3 = (Fun)vptrBase[2];
-    baseFun3();
-
-    // ==================== Son 对象 ====================
-
-    // Son 没有增加普通成员变量
-    // 在当前 64 位编译环境下，对象大小同样为 8 字节
-    std::cout << "\nsizeof(Son): " << sizeof(Son) << std::endl;
+    std::cout << "sizeof(Son): " << sizeof(Son) << std::endl;
 
     // 创建 Son 对象，s 指向该对象
     Son* s = new Son();
 
     // 将 Son 对象的起始地址转换为 uintptr_t* 类型
-    uintptr_t* pvptrSon = (uintptr_t*)s;
+    // 这里假设在当前编译器的对象内存布局中，对象起始位置存放着虚函数表指针（vptr）
+    // 因此，*pvptr 可以读取对象起始位置处存储的 vptr 值
+    uintptr_t* pvptr = (uintptr_t*)s;
 
-    // 读取 Son 对象中的 vptr
-    // 将 vptr 转换为 uintptr_t* 类型，使其指向虚函数表表项
-    uintptr_t* vptrSon = (uintptr_t*)(*pvptrSon);
+    // 将读取到的 vptr 地址转换为 uintptr_t* 类型
+    // 此时 vptr 指向虚函数表中的表项（第一项）
+    uintptr_t* vptr = (uintptr_t*)(*pvptr);
 
-    // 遍历 Son 虚函数表，打印前三个表项中的函数入口地址
-    // 由于 Son 重写了 fun3()，对应表项将指向 Son::fun3()
-    std::cout << "\n===== Son Virtual Function Table =====" << std::endl;
-
+    // 遍历虚函数表，打印前 3 个表项中存储的函数地址
+    // 由于 Son 重写了 fun3()，对应的表项将指向 Son::fun3()
     for (int i = 0; i < 3; ++i) {
-        printf("vptrSon[%d] = %p\n", i, (void*)vptrSon[i]);
+        printf("vptr[%d] = %p\n", i, (void*)vptr[i]);
     }
 
-    // 手动调用 Son 虚函数表中的函数
-    std::cout << "\n===== Son Virtual Function Calls =====" << std::endl;
+    // 定义普通函数指针类型，用于接收虚函数表中的函数地址
+    // 参数 obj 用于显式传递虚函数调用所需的 this 指针
+    typedef void (*Fun)(void*);
 
-    Fun sonFun1 = (Fun)vptrSon[0];
-    sonFun1();
+    // 读取虚函数表第 1 个表项，获取 fun1() 的函数入口地址
+    Fun fun1 = (Fun)vptr[0];
 
-    Fun sonFun2 = (Fun)vptrSon[1];
-    sonFun2();
+    // 手动调用 fun1()，传入 Son 对象地址作为 this 指针
+    fun1((void*)s);
 
-    Fun sonFun3 = (Fun)vptrSon[2];
-    sonFun3();
+    // 读取虚函数表第 2 个表项，获取 fun2() 的函数入口地址
+    Fun fun2 = (Fun)vptr[1];
 
-    // 释放动态创建的对象
-    delete b;
+    // 手动调用 fun2()，传入 Son 对象地址作为 this 指针
+    fun2((void*)s);
+
+    // 读取虚函数表第 3 个表项，获取 fun3() 的函数入口地址
+    // 由于 Son 重写了 fun3()，这里对应调用 Son::fun3()
+    Fun fun3 = (Fun)vptr[2];
+
+    // 手动调用 fun3()，传入 Son 对象地址作为 this 指针
+    fun3((void*)s);
+
+    // 释放动态创建的 Son 对象
     delete s;
 
     return 0;

@@ -32,7 +32,8 @@ public:
 
 int main() {
     // 定义普通函数指针类型，用于接收虚函数表中的函数地址
-    typedef void (*Fun)(void);
+    // 参数 obj 用于显式传递虚函数调用所需的 this 指针
+    typedef void (*Fun)(void*);
 
     // ==================== Base 对象 ====================
 
@@ -61,14 +62,15 @@ int main() {
     // 手动调用 Base 虚函数表中的函数
     std::cout << "\n===== Base Virtual Function Calls =====" << std::endl;
 
+    // 获取 Base 虚函数表中的函数入口地址
     Fun baseFun1 = (Fun)vptrBase[0];
-    baseFun1();
-
     Fun baseFun2 = (Fun)vptrBase[1];
-    baseFun2();
-
     Fun baseFun3 = (Fun)vptrBase[2];
-    baseFun3();
+
+    // 手动调用虚函数，传入 Base 对象地址作为 this 指针
+    baseFun1((void*)b);
+    baseFun2((void*)b);
+    baseFun3((void*)b);
 
     // ==================== Son 对象 ====================
 
@@ -97,14 +99,15 @@ int main() {
     // 手动调用 Son 虚函数表中的函数
     std::cout << "\n===== Son Virtual Function Calls =====" << std::endl;
 
+    // 获取 Son 虚函数表中的函数入口地址
     Fun sonFun1 = (Fun)vptrSon[0];
-    sonFun1();
-
     Fun sonFun2 = (Fun)vptrSon[1];
-    sonFun2();
-
     Fun sonFun3 = (Fun)vptrSon[2];
-    sonFun3();
+
+    // 手动调用虚函数，传入 Son 对象地址作为 this 指针
+    sonFun1((void*)s);
+    sonFun2((void*)s);
+    sonFun3((void*)s);
 
     // 释放动态创建的对象
     delete b;
