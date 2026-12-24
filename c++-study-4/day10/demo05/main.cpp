@@ -62,7 +62,6 @@ int main() {
     std::cout << "sizeof(Son) = " << sizeof(Son) << std::endl;
 
     Son s;
-    Son& s2 = s;
 
     // 将派生类对象分别转换为两个基类引用
     Base1& b1 = s;
@@ -79,8 +78,8 @@ int main() {
     b2.fun4();
 
     // 通过 Son 引用调用普通成员函数
-    s2.fun5();
-    s2.fun6();
+    s.fun5();
+    s.fun6();
 
     // 分别获取两个基类子对象的地址
     Base1* pBase1 = &s;
@@ -118,7 +117,7 @@ int main() {
     std::cout << "\n===== Manual Virtual Function Calls =====" << std::endl;
 
     // 定义函数指针类型
-    // 参数 obj 用于显式传递虚函数调用所需的 this 指针
+    // 显式传入对象地址，用于模拟成员函数调用时传递的 this 指针
     typedef void (*Func)(void*);
 
     // 获取 Base1 虚函数表中的函数入口地址
